@@ -6,9 +6,7 @@ import ro.adrian.validator.InputValidator;
 import ro.adrian.model.Accommodation;
 import ro.adrian.model.RoomFair;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.sql.*;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -58,12 +56,21 @@ public class DatabaseInsertService {
          VALUES (?, ?, ?, ?)
         """;
 
-    try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (PreparedStatement preparedStatement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
       preparedStatement.setString(1, accommodation.getType());
       preparedStatement.setString(2, accommodation.getBedType());
       preparedStatement.setInt(3, accommodation.getMaxGuests());
       preparedStatement.setString(4, accommodation.getDescription());
       preparedStatement.executeUpdate();
+
+      try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
+        if (generatedKeys.next()) {
+          accommodation.setId(generatedKeys.getInt(1));
+        } else {
+          throw new SQLException("Failed to retrieve generated accommodation ID");
+        }
+      }
+
       log.info("Accommodation inserted successfully");
     } catch (SQLException e) {
       throw new RuntimeException(e);
@@ -77,10 +84,19 @@ public class DatabaseInsertService {
          VALUES (?, ?)
         """;
 
-    try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+    try (PreparedStatement preparedStatement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
       preparedStatement.setDouble(1, roomFair.getValue());
       preparedStatement.setString(2, roomFair.getSeason());
       preparedStatement.executeUpdate();
+
+      try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
+        if (generatedKeys.next()) {
+          roomFair.setId(generatedKeys.getInt(1));
+        } else {
+          throw new SQLException("Failed to retrieve generated room fair ID");
+        }
+      }
+
       log.info("Room fair inserted successfully");
     } catch (SQLException e) {
       throw new RuntimeException(e);

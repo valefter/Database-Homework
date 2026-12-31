@@ -19,16 +19,8 @@ public class InputValidator {
       throw new IllegalArgumentException("Room fair cannot be null");
     }
 
-    if (accommodation.getId() <= 0) {
-      throw new IllegalArgumentException("Accommodation ID must be positive");
-    }
-
     if (accommodation.getMaxGuests() <= 0) {
       throw new IllegalArgumentException("Max guests must be positive");
-    }
-
-    if (roomFair.getId() <= 0) {
-      throw new IllegalArgumentException("Room fair ID must be positive");
     }
 
     if (roomFair.getValue() <= 0) {

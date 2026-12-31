@@ -22,18 +22,13 @@ public class DatabaseApplication {
       DatabaseInsertService insertService = new DatabaseInsertService(connection, validator);
       DatabaseQueryService queryService = new DatabaseQueryService(connection);
 
-      // The IDs are manually set based on the current database state.
-      // The next generated IDs are expected to be 7 for accommodation
-      // and 8 for room_fair.
       Accommodation accommodation = new Accommodation();
-      accommodation.setId(7);
       accommodation.setType("Single Room");
       accommodation.setBedType("Single");
       accommodation.setMaxGuests(1);
       accommodation.setDescription("Single Room description");
 
       RoomFair roomFair = new RoomFair();
-      roomFair.setId(8);
       roomFair.setValue(600.0);
       roomFair.setSeason("Summer");
 

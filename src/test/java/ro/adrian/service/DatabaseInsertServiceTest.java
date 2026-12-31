@@ -4,10 +4,7 @@ import org.junit.jupiter.api.Test;
 import ro.adrian.validator.InputValidator;
 import ro.adrian.model.Accommodation;
 import ro.adrian.model.RoomFair;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.sql.*;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -22,24 +19,33 @@ class DatabaseInsertServiceTest {
     PreparedStatement accommodationStatement = mock(PreparedStatement.class);
     PreparedStatement roomFairStatement = mock(PreparedStatement.class);
     PreparedStatement relationTableStatement = mock(PreparedStatement.class);
+    ResultSet accommodationKeys = mock(ResultSet.class);
+    ResultSet roomFairKeys = mock(ResultSet.class);
     InputValidator validator = new InputValidator();
 
     DatabaseInsertService databaseInsertService = new DatabaseInsertService(connection, validator);
 
     Accommodation accommodation = new Accommodation();
-    accommodation.setId(4);
     accommodation.setType("Single Room");
     accommodation.setBedType("Single");
     accommodation.setMaxGuests(1);
     accommodation.setDescription("Description");
 
     RoomFair roomFair = new RoomFair();
-    roomFair.setId(5);
     roomFair.setValue(150.0);
     roomFair.setSeason("Winter");
 
-    when(connection.prepareStatement(anyString()))
-        .thenReturn(accommodationStatement, roomFairStatement, relationTableStatement);
+    when(connection.prepareStatement(anyString(), eq(Statement.RETURN_GENERATED_KEYS)))
+        .thenReturn(accommodationStatement, roomFairStatement);
+    when(connection.prepareStatement(anyString())).thenReturn(relationTableStatement);
+
+    when(accommodationStatement.getGeneratedKeys()).thenReturn(accommodationKeys);
+    when(accommodationKeys.next()).thenReturn(true);
+    when(accommodationKeys.getInt(1)).thenReturn(4);
+
+    when(roomFairStatement.getGeneratedKeys()).thenReturn(roomFairKeys);
+    when(roomFairKeys.next()).thenReturn(true);
+    when(roomFairKeys.getInt(1)).thenReturn(5);
 
     // when
     databaseInsertService.insertAccommodationWithRoomFair(accommodation, roomFair);
@@ -74,18 +80,17 @@ class DatabaseInsertServiceTest {
 
     DatabaseInsertService databaseInsertService = new DatabaseInsertService(connection, validator);
     Accommodation accommodation = new Accommodation();
-    accommodation.setId(1);
     accommodation.setType("Double Room");
     accommodation.setBedType("Double");
     accommodation.setMaxGuests(2);
     accommodation.setDescription("Description 1");
 
     RoomFair roomFair = new RoomFair();
-    roomFair.setId(1);
     roomFair.setValue(200);
     roomFair.setSeason("Summer");
 
-    when(connection.prepareStatement(anyString())).thenThrow(SQLException.class);
+    when(connection.prepareStatement(anyString(), eq(Statement.RETURN_GENERATED_KEYS)))
+        .thenThrow(SQLException.class);
 
     // when + then
     assertThatThrownBy(
@@ -107,18 +112,17 @@ class DatabaseInsertServiceTest {
 
     DatabaseInsertService databaseInsertService = new DatabaseInsertService(connection, validator);
     Accommodation accommodation = new Accommodation();
-    accommodation.setId(1);
     accommodation.setType("Double Room");
     accommodation.setBedType("Double");
     accommodation.setMaxGuests(2);
     accommodation.setDescription("Description 1");
 
     RoomFair roomFair = new RoomFair();
-    roomFair.setId(1);
     roomFair.setValue(200);
     roomFair.setSeason("Summer");
 
-    when(connection.prepareStatement(anyString())).thenReturn(preparedStatement);
+    when(connection.prepareStatement(anyString(), eq(Statement.RETURN_GENERATED_KEYS)))
+        .thenReturn(preparedStatement);
     when(preparedStatement.executeUpdate()).thenThrow(SQLException.class);
 
     // when + then

@@ -53,14 +53,6 @@ class InputValidatorTest {
   private static Stream<Arguments> invalidAccommodations() {
     return Stream.of(
         Arguments.of(
-            new Accommodation(0, "Single Room", "Single", 2, "Description"),
-            new RoomFair(1, 150.0, "Summer"),
-            "Accommodation ID must be positive"),
-        Arguments.of(
-            new Accommodation(-2, "Single Room", "Single", 2, "Description"),
-            new RoomFair(1, 150.0, "Summer"),
-            "Accommodation ID must be positive"),
-        Arguments.of(
             new Accommodation(1, "Single Room", "Single", 0, "Description"),
             new RoomFair(1, 150.0, "Summer"),
             "Max guests must be positive"),
@@ -121,14 +113,6 @@ class InputValidatorTest {
 
   private static Stream<Arguments> invalidRoomFairs() {
     return Stream.of(
-        Arguments.of(
-            new Accommodation(1, "Single Room", "Single", 2, "Description"),
-            new RoomFair(0, 150.0, "Summer"),
-            "Room fair ID must be positive"),
-        Arguments.of(
-            new Accommodation(1, "Single Room", "Single", 2, "Description"),
-            new RoomFair(-1, 150.0, "Summer"),
-            "Room fair ID must be positive"),
         Arguments.of(
             new Accommodation(1, "Single Room", "Single", 2, "Description"),
             new RoomFair(1, 0, "Summer"),
